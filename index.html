@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>問卷載入中 | Loading Survey</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+    }
+    
+    .container {
+      text-align: center;
+      background: white;
+      padding: 40px 30px;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      max-width: 420px;
+      width: 100%;
+      animation: fadeIn 0.5s ease-in;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 64px;
+      height: 64px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 28px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    h1 {
+      color: #1a202c;
+      font-size: 26px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+    
+    p {
+      color: #718096;
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+    
+    .small {
+      font-size: 14px;
+      color: #a0aec0;
+      margin-top: 16px;
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: #e2e8f0;
+      border-radius: 2px;
+      margin: 24px 0;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      width: 0%;
+      animation: progress 2s ease-in-out;
+    }
+    
+    @keyframes progress {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    
+    .manual-btn {
+      display: none;
+      margin-top: 24px;
+      padding: 14px 36px;
+      background: #667eea;
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 14px rgba(102, 126, 234, 0.4);
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    
+    .manual-btn:hover {
+      background: #5a67d8;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+    
+    .manual-btn:active {
+      transform: translateY(0);
+    }
+    
+    .manual-btn.show {
+      display: inline-block;
+      animation: slideUp 0.4s ease-out;
+    }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 32px 24px;
+        border-radius: 16px;
+      }
+      
+      h1 {
+        font-size: 22px;
+      }
+      
+      p {
+        font-size: 15px;
+      }
+      
+      .spinner {
+        width: 56px;
+        height: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="spinner"></div>
+    <h1>正在為您選擇問卷</h1>
+    <p>Randomly selecting your survey...</p>
+    <div class="progress-bar">
+      <div class="progress-fill"></div>
+    </div>
+    <p class="small">請稍候，即將跳轉<br>Please wait, redirecting...</p>
+    <button class="manual-btn" id="manualBtn">手動開啟問卷<br><small style="font-size:13px;font-weight:400;">Open Survey Manually</small></button>
+  </div>
+  
+  <script>
+    // ============================================
+    // CONFIGURATION: Add your Google Form URLs here
+    // ============================================
+    const FORM_URLS = [
+      'https://docs.google.com/forms/d/e/1FAIpQLSeqVZd11GZXA0ttRRLCQ8Se4KJa0IsYUL2tJCfVce5nCYHrZw/viewform?usp=header',
+      'https://docs.google.com/forms/d/e/1FAIpQLSfP134zcFziGK43zVyusGGSVYEI-kr0O424yyCtrsomiWFKYg/viewform?usp=header',
+      'https://docs.google.com/forms/d/e/1FAIpQLSfETcr0bEg_AOWf7A9kpymJoqhLs73waxVpMYAlA9mX9tsEjw/viewform?usp=header',
+      'https://docs.google.com/forms/d/e/1FAIpQLScc54Y19F4slWq8NyM7TArzPzYfawsE_e2ot6rGGjU1-Zxz8g/viewform?usp=header',
+      'https://docs.google.com/forms/d/e/1FAIpQLScAJ5cAeXbT69xckVDDOlLL6F2xQFWOdW390YT0T4_QmMuo6A/viewform?usp=header',
+      'https://docs.google.com/forms/d/e/1FAIpQLSexUNL7u-_RF5PblOud0uu0-HQt0jrS3o2CUY3ctlpxA7W4QA/viewform?usp=header',
+      'https://docs.google.com/forms/d/e/1FAIpQLSdsoFAnG_AK1ifT9QiG1lhiHjrV3aj6w31zqm0KQ9PrDy8BsA/viewform?usp=header',
+      'https://docs.google.com/forms/d/e/1FAIpQLSenXeLLcg5ESpbaWT57N8FW4CaciVQlPdvzO65YrEYPF27Drw/viewform?usp=header'
+    ];
+    
+    // Randomly select a form
+    const randomIndex = Math.floor(Math.random() * FORM_URLS.length);
+    const selectedFormUrl = FORM_URLS[randomIndex];
+    
+    console.log('Selected form:', selectedFormUrl);
+    
+    // Function to perform redirect
+    function redirectToForm() {
+      try {
+        // Use replace to avoid adding to browser history
+        window.location.replace(selectedFormUrl);
+      } catch (error) {
+        console.error('Redirect failed:', error);
+        showManualButton();
+      }
+    }
+    
+    // Show manual button if redirect doesn't work
+    function showManualButton() {
+      const btn = document.getElementById('manualBtn');
+      btn.classList.add('show');
+      btn.onclick = function() {
+        window.location.href = selectedFormUrl;
+      };
+    }
+    
+    // Attempt redirect after 1 second
+    setTimeout(redirectToForm, 1000);
+    
+    // Show manual button as backup after 4 seconds
+    setTimeout(showManualButton, 4000);
+    
+    // Immediate redirect on page load (backup method)
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        window.location.href = selectedFormUrl;
+      }, 1500);
+    });
+  </script>
+</body>
+</html>
